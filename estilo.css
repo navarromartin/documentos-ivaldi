@@ -17,7 +17,6 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .barra nav button { border: 0; background: none; padding: 9px 13px; border-radius: 8px; font-size: 14px; color: #B9C6BB; cursor: pointer; }
 .barra nav button[aria-pressed="true"] { background: #2A402D; color: var(--beige); }
 .barra .acciones { margin-left: auto; display: flex; gap: 8px; }
-.solo-movil { display: none; }
 
 .btn { border: 0; border-radius: 8px; padding: 10px 15px; font-weight: 600; font-size: 14px; cursor: pointer; background: var(--verde); color: var(--noche); }
 .btn.sec { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
@@ -28,9 +27,9 @@ button, input, textarea, select { font: inherit; color: inherit; }
 
 .app { display: grid; grid-template-columns: 400px minmax(0, 1fr); }
 .editor { background: var(--panel); border-right: 1px solid var(--borde); padding: 20px; height: calc(100vh - 60px); position: sticky; top: 60px; overflow: auto; }
-.vista { padding: 28px 16px; display: flex; flex-direction: column; align-items: center; gap: 24px; min-width: 0; }
+.vista { height: calc(100vh - 60px); position: sticky; top: 60px; overflow: auto; padding: 28px 16px; display: flex; flex-direction: column; align-items: center; gap: 24px; min-width: 0; }
 .editor h2 { font-size: 15px; font-weight: 600; margin: 28px 0 10px; }
-.editor h2:first-child { margin-top: 0; }
+.editor > :first-child h2, .editor > h2:first-child { margin-top: 0; }
 .campo { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; min-width: 0; }
 .campo label { font-size: 13px; color: var(--suave); }
 .campo input, .campo textarea, .campo select { width: 100%; border: 1px solid var(--borde); border-radius: 8px; padding: 9px 10px; background: #fff; font-size: 16px; }
@@ -41,17 +40,17 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .aviso { font-size: 14px; background: #FFF4D6; color: #5E4500; border-radius: 8px; padding: 9px 11px; }
 .check { display: flex; align-items: center; gap: 9px; font-size: 15px; margin-bottom: 12px; cursor: pointer; } .check input { width: 18px; height: 18px; accent-color: #3E8A4F; }
 .botonera { display: flex; gap: 6px; flex-wrap: wrap; }
-.selector { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #EDF0EC; border-radius: 10px; padding: 4px; }
-.selector button { border: 0; background: none; padding: 9px; border-radius: 7px; cursor: pointer; font-size: 14px; }
-.selector button[aria-pressed="true"] { background: var(--noche); color: var(--beige); font-weight: 600; }
 .linea { border-bottom: 1px solid var(--borde); padding-bottom: 14px; margin-bottom: 14px; }
 
+/* Móvil: la hoja se queda fija arriba y el formulario pasa por debajo. */
 @media (max-width: 860px) {
-  .barra { position: static; }
-  .app { grid-template-columns: minmax(0, 1fr); }
-  .editor { position: static; height: auto; border-right: 0; }
-  .solo-movil { display: block; }
-  body:not(.viendo) .vista { height: 0; padding: 0; overflow: hidden; visibility: hidden; }
-  body.viendo .editor { display: none; }
+  .barra { position: static; padding: 10px 14px; }
+  .barra .logo { width: 76px; }
+  .barra nav { order: 3; width: 100%; } .barra nav button { flex: 1; padding: 9px 6px; }
+  .app { display: flex; flex-direction: column; }
+  .vista { order: -1; height: 46vh; height: 46svh; top: 0; z-index: 4; padding: 14px 16px; gap: 14px; border-bottom: 1px solid var(--borde); box-shadow: 0 6px 16px rgba(20,33,22,.12); background: var(--mesa); }
+  .editor { position: static; height: auto; border-right: 0; padding: 20px 16px 48px; }
+  .editor :is(input, textarea, select) { scroll-margin-top: 50vh; }
+  .campo textarea.alta { min-height: 220px; }
 }
 @media print { html, body { background: none; } .barra, .editor { display: none !important; } .app { display: block; } }

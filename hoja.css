@@ -16,14 +16,12 @@
 .hoja .cuerpo > * { flex: none; }
 .hoja .pie { flex: none; height: 24mm; padding-top: 9mm; display: flex; justify-content: space-between; gap: 8mm; font-size: 8pt; line-height: 1.4; color: var(--suave-h); }
 .hoja .pie span { white-space: nowrap; }
+.hoja.blanco .pie { height: 20mm; visibility: hidden; }
 
 .cabecera { display: flex; justify-content: space-between; align-items: flex-end; gap: 10mm; margin-bottom: 23mm; }
-.hoja.blanco .cabecera { margin-bottom: 15mm; }
 .cabecera .izq { min-width: 0; }
 .cabecera .marca { margin: 0 0 1.6mm; font-size: 8pt; font-weight: 600; letter-spacing: .12em; color: var(--titulo); }
 .cabecera h1 { margin: 0 0 0 -.6mm; font-size: 40pt; line-height: 1.12; letter-spacing: -.025em; font-weight: 600; color: var(--titulo); overflow-wrap: anywhere; }
-.hoja.blanco .cabecera h1 { font-size: 28pt; }
-.cabecera.doc h1 { font-size: 27pt; line-height: 1.15; }
 .cabecera .asunto { margin: 1.5mm 0 0; font-size: 11.5pt; line-height: 1.4; }
 .meta { flex: none; margin: 0; display: grid; grid-template-columns: auto auto; gap: 1mm 6mm; text-align: right; font-size: 10pt; }
 .meta dt { font-size: 8pt; line-height: 15pt; color: var(--suave-h); } .meta dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -55,7 +53,7 @@
 
 @page { size: A4; margin: 0; }
 @media print {
-  .vista { display: block !important; height: auto !important; padding: 0 !important; overflow: visible !important; visibility: visible !important; }
+  .vista { display: block !important; height: auto !important; position: static !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; overflow: visible !important; visibility: visible !important; }
   .marco { width: 210mm; height: 297mm; box-shadow: none; break-after: page; overflow: hidden; } .marco:last-child { break-after: auto; }
   .hoja { transform: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

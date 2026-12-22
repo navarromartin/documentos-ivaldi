@@ -1,11 +1,13 @@
 # Documentos · Ivaldi
 
-Plantillas rellenables de **presupuestos, facturas y documentos** con la marca de Ivaldi. Se rellenan en el navegador y se descargan en PDF (A4).
+Herramienta: **https://navarromartin.github.io/documentos-ivaldi/**
 
-- **Verde Ivaldi:** la versión de marca, con el degradado.
-- **Blanco básico:** fondo blanco y logo negro en el encabezado de cada página.
+![Vista previa de la factura verde y la hoja blanca](marca/vista-previa.png)
 
-Los dos estilos sirven para los tres tipos de documento. Cuando algo no cabe, pasa solo a otra hoja.
+- **Presupuesto y factura:** en verde Ivaldi, con cálculo de totales.
+- **Hoja blanca:** una hoja con el logo negro en el encabezado. Se pega el texto y listo; si es largo, sigue en otra hoja con su logo.
+
+La vista previa de la hoja se ve siempre mientras se rellena, y se descarga en PDF (A4).
 
 ## Descargar el PDF
 
