@@ -1,0 +1,62 @@
+/* Hojas A4. Dos estilos: .verde (marca) y .blanco (básico, logo negro). */
+.marco { width: calc(210mm * var(--escala, 1)); height: calc(297mm * var(--escala, 1)); flex: none; box-shadow: 0 8px 28px rgba(20,33,22,.2); }
+.hoja { --fondo: #18201B; --logo: #E8E0D1; --titulo: #7FC68D; --fuerte: #A9D3B1; --txt: #A2C3A8; --suave-h: #8DA693; --raya: #34483A; --raya-f: #A2C3A8;
+  position: relative; width: 210mm; height: 297mm; overflow: hidden; transform: scale(var(--escala, 1)); transform-origin: 0 0; background: var(--fondo); color: var(--txt); font: 400 9.5pt/1.5 Inter, "Helvetica Neue", Arial, sans-serif; display: flex; flex-direction: column; padding: 0 15.5mm; }
+.hoja.blanco { --fondo: #fff; --logo: #000; --titulo: #000; --fuerte: #000; --txt: #222; --suave-h: #666; --raya: #D6D6D6; --raya-f: #000; }
+.hoja .luz { position: absolute; left: 0; top: 0; width: 210mm; height: 297mm; }
+.hoja.sigue .luz { top: -30mm; }
+.hoja.blanco .luz { display: none; }
+.hoja > *:not(.luz) { position: relative; }
+
+.hoja .membrete { flex: none; height: 56mm; padding-top: 15.8mm; color: var(--logo); }
+.hoja.sigue .membrete { height: 54mm; }
+.hoja.blanco .membrete, .hoja.blanco.sigue .membrete { height: 42mm; }
+.hoja .membrete svg { display: block; width: 36.5mm; height: auto; }
+.hoja .cuerpo { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.hoja .cuerpo > * { flex: none; }
+.hoja .pie { flex: none; height: 24mm; padding-top: 9mm; display: flex; justify-content: space-between; gap: 8mm; font-size: 8pt; line-height: 1.4; color: var(--suave-h); }
+.hoja .pie span { white-space: nowrap; }
+
+.cabecera { display: flex; justify-content: space-between; align-items: flex-end; gap: 10mm; margin-bottom: 23mm; }
+.hoja.blanco .cabecera { margin-bottom: 15mm; }
+.cabecera .izq { min-width: 0; }
+.cabecera .marca { margin: 0 0 1.6mm; font-size: 8pt; font-weight: 600; letter-spacing: .12em; color: var(--titulo); }
+.cabecera h1 { margin: 0 0 0 -.6mm; font-size: 40pt; line-height: 1.12; letter-spacing: -.025em; font-weight: 600; color: var(--titulo); overflow-wrap: anywhere; }
+.hoja.blanco .cabecera h1 { font-size: 28pt; }
+.cabecera.doc h1 { font-size: 27pt; line-height: 1.15; }
+.cabecera .asunto { margin: 1.5mm 0 0; font-size: 11.5pt; line-height: 1.4; }
+.meta { flex: none; margin: 0; display: grid; grid-template-columns: auto auto; gap: 1mm 6mm; text-align: right; font-size: 10pt; }
+.meta dt { font-size: 8pt; line-height: 15pt; color: var(--suave-h); } .meta dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.partes, .cierre { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm 12mm; }
+.partes { margin-bottom: 13mm; }
+.hoja h3 { margin: 0 0 1.6mm; font-size: 8pt; font-weight: 600; color: var(--suave-h); }
+.hoja .cuerpo p { margin: 0; overflow-wrap: anywhere; }
+.partes p { white-space: pre-line; } .partes strong { font-size: 11pt; font-weight: 600; color: var(--fuerte); }
+
+.tabla { width: 100%; border-collapse: collapse; }
+.tabla th { padding: 0 0 2.4mm; font-size: 8pt; font-weight: 600; text-align: left; color: var(--suave-h); border-bottom: .3mm solid var(--raya-f); }
+.tabla td { padding: 3.1mm 0; vertical-align: top; border-bottom: .2mm solid var(--raya); }
+.tabla td:first-child { overflow-wrap: anywhere; font-weight: 600; color: var(--fuerte); }
+.tabla small { display: block; font-size: 8.5pt; font-weight: 400; color: var(--suave-h); }
+.tabla .n { text-align: right; white-space: nowrap; padding-left: 6mm; font-variant-numeric: tabular-nums; }
+.totales { align-self: flex-end; width: 84mm; padding-top: 5mm; font-size: 10pt; }
+.totales div { display: flex; justify-content: space-between; padding: .9mm 0; font-variant-numeric: tabular-nums; }
+.totales .total { margin-top: 3mm; padding-top: 3mm; border-top: .3mm solid var(--raya-f); align-items: baseline; font-size: 17pt; font-weight: 600; color: var(--titulo); }
+.totales .total span:first-child { font-size: 10pt; }
+.cierre { margin-top: auto; padding-top: 9mm; }
+.cierre p { white-space: pre-line; font-size: 9pt; }
+
+.txt { font-size: 10.5pt; line-height: 1.6; }
+.txt.p { padding-bottom: 3.6mm; } .txt.p.corta { padding-bottom: 0; }
+.txt.h { padding: 3mm 0 1.6mm; font-size: 13pt; line-height: 1.35; font-weight: 600; color: var(--titulo); }
+.txt.li { position: relative; padding: 0 0 1.4mm 5.5mm; } .txt.li:not(.cont)::before { content: "–"; position: absolute; left: 0; }
+.txt strong { font-weight: 600; color: var(--fuerte); }
+
+@page { size: A4; margin: 0; }
+@media print {
+  .vista { display: block !important; height: auto !important; padding: 0 !important; overflow: visible !important; visibility: visible !important; }
+  .marco { width: 210mm; height: 297mm; box-shadow: none; break-after: page; overflow: hidden; } .marco:last-child { break-after: auto; }
+  .hoja { transform: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Documentos · Ivaldi</title>
+<link rel="icon" href="marca/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilo.css?v=1">
+<link rel="stylesheet" href="hoja.css?v=1">
+</head>
+<body>
+<header class="barra">
+  <span class="logo" data-marca="logo"></span>
+  <nav aria-label="Tipo de documento">
+    <button data-tipo="presupuesto">Presupuesto</button>
+    <button data-tipo="factura">Factura</button>
+    <button data-tipo="documento">Documento</button>
+  </nav>
+  <div class="acciones">
+    <button class="btn sec solo-movil" id="alternar">Ver hoja</button>
+    <button class="btn" id="pdf">Descargar PDF</button>
+  </div>
+</header>
+
+<main class="app">
+  <section class="editor" aria-label="Datos del documento">
+    <h2>Estilo</h2>
+    <div class="selector" role="group" aria-label="Estilo de la hoja">
+      <button data-estilo="verde">Verde Ivaldi</button>
+      <button data-estilo="blanco">Blanco básico</button>
+    </div>
+
+    <h2>Guardados</h2>
+    <div class="campo"><label for="lista" id="etiquetaLista">Abierto</label><select id="lista"></select></div>
+    <div class="botonera">
+      <button class="btn peq sec" id="nuevo">Nuevo</button>
+      <button class="btn peq sec" id="duplicar">Duplicar</button>
+      <button class="btn peq sec" id="borrar">Borrar</button>
+      <button class="btn peq sec" id="aFactura" data-solo="presupuesto">Pasar a factura</button>
+    </div>
+
+    <h2>Datos</h2>
+    <div class="fila">
+      <div class="campo" data-solo="presupuesto factura"><label for="numero">Número</label><input id="numero"></div>
+      <div class="campo"><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
+      <div class="campo" data-solo="presupuesto factura"><label for="dias" id="etiquetaDias">Válido (días)</label><input id="dias" type="number" min="0"></div>
+      <div class="campo" data-solo="presupuesto factura"><label for="moneda">Moneda</label><select id="moneda"><option>CHF</option><option>EUR</option></select></div>
+    </div>
+    <div class="campo"><label for="asunto" id="etiquetaAsunto">Asunto</label><input id="asunto"></div>
+    <div class="campo" data-solo="factura"><label for="referencia">Referencia (pedido, PO o periodo)</label><input id="referencia"></div>
+
+    <h2>Cliente</h2>
+    <div class="campo"><label for="cNombre">Empresa o nombre</label><input id="cNombre"></div>
+    <div class="fila">
+      <div class="campo"><label for="cContacto">Persona de contacto</label><input id="cContacto"></div>
+      <div class="campo" data-solo="presupuesto factura"><label for="cUid">UID o NIF-IVA</label><input id="cUid"></div>
+    </div>
+    <div class="campo"><label for="cDireccion">Dirección</label><textarea id="cDireccion" class="baja"></textarea></div>
+
+    <div data-solo="documento">
+      <h2>Texto</h2>
+      <div class="campo"><label for="cuerpo">Contenido</label><textarea id="cuerpo" class="alta"></textarea></div>
+      <p class="ayuda">Deja una línea en blanco entre párrafos. Empieza una línea con <b>#</b> para un título, con <b>-</b> para una lista, y pon <b>**dos asteriscos**</b> para la negrita. Si el texto es largo, pasa solo a otra página con su logo.</p>
+      <p class="ayuda">¿Prefieres Word? <a href="plantillas/Ivaldi-hoja-blanca.docx" download>Descarga la hoja blanca en Word</a>.</p>
+    </div>
+
+    <div data-solo="presupuesto factura">
+      <h2>Conceptos</h2>
+      <div id="lineas"></div>
+      <button class="btn sec" id="anadir">Añadir concepto</button>
+
+      <h2>Impuestos</h2>
+      <label class="check"><input type="checkbox" id="conIva"> Añadir IVA / MWST</label>
+      <div class="fila">
+        <div class="campo" id="campoIva"><label for="iva">IVA / MWST (%)</label><input id="iva" type="number" min="0" step="0.1"></div>
+        <div class="campo"><label for="descuento">Descuento (%)</label><input id="descuento" type="number" min="0" step="0.5"></div>
+      </div>
+      <p class="ayuda">Con la casilla apagada, el IVA no sale en la hoja. Confirma con tu fiduciario si te toca aplicarlo y a qué tipo.</p>
+
+      <h2>Pago y condiciones</h2>
+      <div class="campo"><label for="pago">Forma de pago</label><textarea id="pago" class="baja"></textarea></div>
+      <div class="campo"><label for="condiciones">Condiciones o notas</label><textarea id="condiciones"></textarea></div>
+    </div>
+
+    <h2>Tus datos</h2>
+    <p class="ayuda">Se rellenan una vez y sirven para todos los documentos.</p>
+    <div class="fila">
+      <div class="campo"><label for="eNombre">Nombre</label><input id="eNombre"></div>
+      <div class="campo"><label for="eEmpresa">Empresa</label><input id="eEmpresa"></div>
+    </div>
+    <div class="campo"><label for="eDireccion">Dirección</label><input id="eDireccion"></div>
+    <div class="fila">
+      <div class="campo"><label for="eTelefono">Teléfono</label><input id="eTelefono" type="tel"></div>
+      <div class="campo"><label for="eEmail">Email</label><input id="eEmail" type="email"></div>
+    </div>
+    <div class="fila">
+      <div class="campo"><label for="eWeb">Web (opcional)</label><input id="eWeb"></div>
+      <div class="campo"><label for="eUid">UID / MWST-Nr.</label><input id="eUid" placeholder="CHE-000.000.000"></div>
+    </div>
+    <div class="fila">
+      <div class="campo"><label for="eBanco">Banco</label><input id="eBanco"></div>
+      <div class="campo"><label for="eIban">IBAN</label><input id="eIban"></div>
+    </div>
+
+    <h2>Copia de seguridad</h2>
+    <p class="ayuda">Todo se guarda solo en este navegador y no se envía a ningún sitio. Si borras sus datos o cambias de ordenador, se pierde: guarda una copia de vez en cuando.</p>
+    <div class="botonera">
+      <button class="btn peq sec" id="exportar">Guardar copia</button>
+      <button class="btn peq sec" id="importar">Abrir copia</button>
+      <input type="file" id="archivo" accept="application/json,.json" hidden>
+    </div>
+    <p class="aviso" id="aviso" role="status" hidden></p>
+  </section>
+
+  <section class="vista" id="vista" aria-label="Vista previa"></section>
+</main>
+
+<template id="tpl-linea">
+  <div class="linea">
+    <div class="campo"><label>Concepto</label><input data-k="concepto"></div>
+    <div class="campo"><label>Detalle (opcional)</label><input data-k="detalle"></div>
+    <div class="fila">
+      <div class="campo"><label>Cantidad</label><input data-k="cantidad" type="number" min="0" step="any"></div>
+      <div class="campo"><label>Precio</label><input data-k="precio" type="number" step="0.01"></div>
+    </div>
+    <div class="botonera">
+      <button class="btn peq sec" data-a="subir">Subir</button>
+      <button class="btn peq sec" data-a="bajar">Bajar</button>
+      <button class="btn peq sec" data-a="quitar">Quitar</button>
+    </div>
+  </div>
+</template>
+
+<script src="marca/marca.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
