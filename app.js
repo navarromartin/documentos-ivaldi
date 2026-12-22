@@ -4,7 +4,7 @@
   const CLAVE = 'ivaldi-documentos-v1';
   const hoy = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
   const id = () => 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  const TITULO = { presupuesto: 'Presupuesto', factura: 'Factura', documento: 'Hoja blanca' };
+  const TITULO = { presupuesto: 'Quote', factura: 'Invoice', documento: 'Blank page' };
   const EMISOR = { eNombre: 'Rodrigo Fernández', eEmpresa: 'Ivaldi GmbH', eDireccion: '', eTelefono: '', eEmail: '', eWeb: '', eUid: '', eBanco: '', eIban: '' };
   const CAMPOS = ['numero', 'fecha', 'dias', 'moneda', 'asunto', 'referencia', 'cNombre', 'cContacto', 'cUid', 'cDireccion', 'cuerpo', 'iva', 'descuento', 'pago', 'condiciones'];
 
@@ -12,6 +12,14 @@
   let fallo = false;
   try { const v = JSON.parse(localStorage.getItem(CLAVE)); if (v && Array.isArray(v.docs)) datos = { ...datos, ...v }; } catch {}
   datos.emisor = { ...EMISOR, ...datos.emisor };
+  // Pasa al inglés los textos por defecto de la primera versión, que iba en español.
+  const enIngles = (d) => {
+    if (d.asunto === 'Servicios de ingeniería de test') d.asunto = 'Test engineering services';
+    if (d.pago === 'Transferencia bancaria') d.pago = 'Bank transfer';
+    if (d.referencia) d.referencia = d.referencia.replace(/^Presupuesto (?=\d)/, 'Quote ');
+    return d;
+  };
+  datos.docs.forEach(enIngles);
 
   const delTipo = (t) => datos.docs.filter((d) => d.tipo === t);
   function siguiente(tipo) {
@@ -22,8 +30,8 @@
   const lineaVacia = () => ({ concepto: '', detalle: '', cantidad: 1, precio: '' });
   const crear = (tipo, extra) => ({
     id: id(), tipo, numero: tipo === 'documento' ? '' : siguiente(tipo), fecha: hoy(), dias: 30, moneda: 'CHF',
-    asunto: tipo === 'documento' ? '' : 'Servicios de ingeniería de test', referencia: '', cNombre: '', cContacto: '', cUid: '', cDireccion: '', cuerpo: '',
-    lineas: [lineaVacia()], conIva: false, iva: 8.1, descuento: 0, pago: 'Transferencia bancaria', condiciones: '', editado: Date.now(), ...extra });
+    asunto: tipo === 'documento' ? '' : 'Test engineering services', referencia: '', cNombre: '', cContacto: '', cUid: '', cDireccion: '', cuerpo: '',
+    lineas: [lineaVacia()], conIva: false, iva: 8.1, descuento: 0, pago: 'Bank transfer', condiciones: '', editado: Date.now(), ...extra });
   let doc;
   function abrir(tipo, cual) {
     datos.tipo = tipo;
@@ -35,15 +43,15 @@
   function avisar(t) { $('aviso').textContent = t; $('aviso').hidden = !t; }
   function guardar() {
     try { localStorage.setItem(CLAVE, JSON.stringify(datos)); fallo = false; }
-    catch { if (!fallo) avisar('Este navegador no deja guardar los datos. Usa «Guardar copia» antes de cerrar.'); fallo = true; }
+    catch { if (!fallo) avisar('This browser is not saving your data. Use “Save backup” before you close it.'); fallo = true; }
   }
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (v) => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
   const r2 = (n) => Math.sign(n) * Math.round(Math.abs(n) * 100 + 1e-7) / 100;
-  const cifra = (n, d = 2) => n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: 2, useGrouping: 'always' });
-  const din = (n) => `${cifra(n)} ${doc.moneda === 'EUR' ? '€' : 'CHF'}`.replace('-', '−');
-  const fecha = (iso, mas = 0) => { if (!iso) return ''; const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + mas); return isNaN(d) ? '' : d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); };
+  const cifra = (n, d = 2) => n.toLocaleString('en-CH', { minimumFractionDigits: d, maximumFractionDigits: 2 });
+  const din = (n) => `${n < 0 ? '−' : ''}${doc.moneda} ${cifra(Math.abs(n))}`;
+  const fecha = (iso, mas = 0) => { if (!iso) return ''; const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + mas); return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); };
 
   function calcular(p) {
     const importes = p.lineas.map((l) => r2(num(l.cantidad) * num(l.precio)));
@@ -76,16 +84,16 @@
     const p = doc, t = calcular(p), fac = p.tipo === 'factura';
     let c = nuevaHoja();
     c = meter(c, nodo(`<div class="cabecera"><div class="izq"><p class="marca">IVALDI GMBH</p><h1>${TITULO[p.tipo]}</h1>${p.asunto ? `<p class="asunto">${esc(p.asunto)}</p>` : ''}</div>
-      ${meta([['Nº', p.numero], ['Fecha', fecha(p.fecha)], [fac ? 'Vencimiento' : 'Válido hasta', p.dias === '' ? '' : fecha(p.fecha, num(p.dias))], ['Referencia', fac && p.referencia]])}</div>`));
-    const de = [E().eEmpresa, E().eDireccion, E().eUid && 'UID ' + E().eUid, E().eTelefono, E().eEmail].filter(Boolean).map(esc).join('\n');
-    const para = [p.cContacto, p.cDireccion, p.cUid && 'UID ' + p.cUid].filter(Boolean).map(esc).join('\n');
-    c = meter(c, nodo(`<div class="partes"><div><h3>${fac ? 'Emisor' : 'De'}</h3><p><strong>${esc(E().eNombre)}</strong>\n${de}</p></div><div><h3>${fac ? 'Facturar a' : 'Para'}</h3><p><strong>${esc(p.cNombre || '[Cliente]')}</strong>\n${para}</p></div></div>`));
+      ${meta([['No.', p.numero], ['Date', fecha(p.fecha)], [fac ? 'Due date' : 'Valid until', p.dias === '' ? '' : fecha(p.fecha, num(p.dias))], ['Reference', fac && p.referencia]])}</div>`));
+    const de = [E().eEmpresa, E().eDireccion, E().eUid && 'VAT no. ' + E().eUid, E().eTelefono, E().eEmail].filter(Boolean).map(esc).join('\n');
+    const para = [p.cContacto, p.cDireccion, p.cUid && 'VAT no. ' + p.cUid].filter(Boolean).map(esc).join('\n');
+    c = meter(c, nodo(`<div class="partes"><div><h3>${'From'}</h3><p><strong>${esc(E().eNombre)}</strong>\n${de}</p></div><div><h3>${fac ? 'Bill to' : 'To'}</h3><p><strong>${esc(p.cNombre || '[Client]')}</strong>\n${para}</p></div></div>`));
 
-    const tabla = () => nodo('<table class="tabla"><thead><tr><th>Concepto</th><th class="n">Cant.</th><th class="n">Precio</th><th class="n">Importe</th></tr></thead><tbody></tbody></table>');
+    const tabla = () => nodo('<table class="tabla"><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Amount</th></tr></thead><tbody></tbody></table>');
     let tb = tabla(); c = meter(c, tb);
     p.lineas.forEach((l, i) => {
       const caja = document.createElement('tbody');
-      caja.innerHTML = `<tr><td>${esc(l.concepto || '[Concepto]')}${l.detalle ? `<small>${esc(l.detalle)}</small>` : ''}</td><td class="n">${cifra(num(l.cantidad), 0)}</td><td class="n">${din(num(l.precio))}</td><td class="n">${din(t.importes[i])}</td></tr>`;
+      caja.innerHTML = `<tr><td>${esc(l.concepto || '[Item]')}${l.detalle ? `<small>${esc(l.detalle)}</small>` : ''}</td><td class="n">${cifra(num(l.cantidad), 0)}</td><td class="n">${din(num(l.precio))}</td><td class="n">${din(t.importes[i])}</td></tr>`;
       const f = caja.firstElementChild, b = tb.tBodies[0]; b.appendChild(f);
       if (!cabe(c)) {
         f.remove(); if (!b.children.length) tb.remove();
@@ -95,15 +103,15 @@
     const d = num(p.descuento);
     const antes = c;
     const tot = nodo(`<div class="totales">${d || p.conIva ? `<div><span>Subtotal</span><span>${din(t.subtotal)}</span></div>` : ''}
-      ${d ? `<div><span>Descuento ${cifra(d, 0)} %</span><span>−${din(t.descuento)}</span></div>` : ''}
-      ${d && p.conIva ? `<div><span>Base imponible</span><span>${din(t.base)}</span></div>` : ''}
-      ${p.conIva ? `<div><span>IVA / MWST ${cifra(num(p.iva), 0)} %</span><span>${din(t.iva)}</span></div>` : ''}
+      ${d ? `<div><span>Discount ${cifra(d, 0)}%</span><span>−${din(t.descuento)}</span></div>` : ''}
+      ${d && p.conIva ? `<div><span>Net amount</span><span>${din(t.base)}</span></div>` : ''}
+      ${p.conIva ? `<div><span>VAT ${cifra(num(p.iva), 0)}%</span><span>${din(t.iva)}</span></div>` : ''}
       <div class="total"><span>Total</span><span>${din(t.total)}</span></div></div>`);
     c = meter(c, tot);
     // Que el total no se quede solo en una hoja: se lleva la última fila.
     if (c !== antes && tb.tBodies[0].children.length > 1) { const t2 = tabla(); t2.tBodies[0].appendChild(tb.tBodies[0].lastElementChild); c.insertBefore(t2, tot); }
     const banco = fac && [E().eBanco, E().eIban && 'IBAN ' + E().eIban].filter(Boolean).join('\n');
-    const bloques = [[fac ? 'Datos bancarios' : 'Forma de pago', fac ? [p.pago, banco].filter(Boolean).join('\n') : p.pago], [fac ? 'Notas' : 'Condiciones', p.condiciones]].filter((b) => b[1]);
+    const bloques = [[fac ? 'Payment details' : 'Payment method', fac ? [p.pago, banco].filter(Boolean).join('\n') : p.pago], [fac ? 'Notes' : 'Terms', p.condiciones]].filter((b) => b[1]);
     if (bloques.length) {
       const cierre = nodo(`<div class="cierre">${bloques.map(([h, x]) => `<div><h3>${h}</h3><p>${esc(x)}</p></div>`).join('')}</div>`);
       const previa = c; c = meter(c, cierre);
@@ -167,7 +175,7 @@
     doc.tipo === 'documento' ? pintarDocumento() : pintarCuentas();
     const h = [...v.querySelectorAll('.pie .cont')];
     if (h.length > 1) h.forEach((x, i) => { x.textContent += `${x.textContent ? ' · ' : ''}${i + 1} / ${h.length}`; });
-    document.title = (doc.tipo === 'documento' ? primeraLinea(doc) || 'Hoja blanca' : [TITULO[doc.tipo], doc.numero, doc.cNombre].filter(Boolean).join(' ')).replace(/[\\/:*?"<>|]/g, '-') + ' - Ivaldi';
+    document.title = (doc.tipo === 'documento' ? primeraLinea(doc) || 'Blank page' : [TITULO[doc.tipo], doc.numero, doc.cNombre].filter(Boolean).join(' ')).replace(/[\\/:*?"<>|]/g, '-') + ' - Ivaldi';
     escalar(); v.scrollTop = y;
   }
   // La vista previa acompaña a lo que se está escribiendo.
@@ -190,7 +198,7 @@
   }
 
   // ---------- Editor ----------
-  const nombre = (d) => d.tipo === 'documento' ? `${primeraLinea(d) || 'Hoja vacía'} · ${fecha(d.fecha)}` : `${d.numero} · ${d.cNombre || 'Sin cliente'}`;
+  const nombre = (d) => d.tipo === 'documento' ? `${primeraLinea(d) || 'Empty page'} · ${fecha(d.fecha)}` : `${d.numero} · ${d.cNombre || 'No client'}`;
   function pintarLista() {
     $('lista').innerHTML = delTipo(doc.tipo).slice().sort((a, b) => b.editado - a.editado).map((d) => `<option value="${d.id}">${esc(nombre(d))}</option>`).join('');
     $('lista').value = doc.id;
@@ -219,7 +227,7 @@
     $('conIva').checked = doc.conIva; $('campoIva').hidden = !doc.conIva;
     document.querySelectorAll('[data-tipo]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tipo === doc.tipo));
     document.querySelectorAll('[data-solo]').forEach((x) => { x.hidden = !x.dataset.solo.split(' ').includes(doc.tipo); });
-    $('etiquetaDias').textContent = doc.tipo === 'factura' ? 'Vence (días)' : 'Válido (días)';
+    $('etiquetaDias').textContent = doc.tipo === 'factura' ? 'Due in (days)' : 'Valid for (days)';
     pintarLista(); pintarLineas(); pintar();
   }
   let reloj;
@@ -237,16 +245,16 @@
   $('nuevo').addEventListener('click', () => sumar(crear(doc.tipo, { moneda: doc.moneda, conIva: doc.conIva, iva: doc.iva, pago: doc.pago, condiciones: doc.condiciones })));
   const copia = (extra) => ({ ...JSON.parse(JSON.stringify(doc)), id: id(), fecha: hoy(), editado: Date.now(), ...extra });
   $('duplicar').addEventListener('click', () => sumar(copia({ numero: doc.tipo === 'documento' ? '' : siguiente(doc.tipo) })));
-  $('aFactura').addEventListener('click', () => sumar(copia({ tipo: 'factura', numero: siguiente('factura'), dias: 30, referencia: `Presupuesto ${doc.numero}` })));
+  $('aFactura').addEventListener('click', () => sumar(copia({ tipo: 'factura', numero: siguiente('factura'), dias: 30, referencia: `Quote ${doc.numero}` })));
   $('borrar').addEventListener('click', (ev) => {
     const b = ev.currentTarget, quien = doc.id;
-    if (b.dataset.seguro !== quien) { b.dataset.seguro = quien; b.textContent = '¿Seguro? Pulsa otra vez'; setTimeout(() => { b.dataset.seguro = ''; b.textContent = 'Borrar'; }, 3000); return; }
-    b.dataset.seguro = ''; b.textContent = 'Borrar'; datos.docs = datos.docs.filter((d) => d !== doc); abrir(doc.tipo);
+    if (b.dataset.seguro !== quien) { b.dataset.seguro = quien; b.textContent = 'Sure? Press again'; setTimeout(() => { b.dataset.seguro = ''; b.textContent = 'Delete'; }, 3000); return; }
+    b.dataset.seguro = ''; b.textContent = 'Delete'; datos.docs = datos.docs.filter((d) => d !== doc); abrir(doc.tipo);
   });
 
   $('exportar').addEventListener('click', () => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 1)], { type: 'application/json' }));
-    a.download = `ivaldi-copia-${hoy()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    a.download = `ivaldi-backup-${hoy()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   });
   $('importar').addEventListener('click', () => $('archivo').click());
   $('archivo').addEventListener('change', async () => {
@@ -256,11 +264,11 @@
       const vacio = (d) => !d.cNombre && !d.cuerpo && d.lineas.every((l) => !l.concepto && !num(l.precio));
       const mios = new Map(datos.docs.filter((d) => !vacio(d)).map((d) => [d.id, d])); let n = 0;
       v.docs.forEach((d) => { if (!d || !d.id || !TITULO[d.tipo]) return; const x = mios.get(d.id); if (!x || d.editado > x.editado) {
-        mios.set(d.id, { ...crear(d.tipo), ...d, lineas: Array.isArray(d.lineas) && d.lineas.length ? d.lineas : [lineaVacia()] }); n++; } });
+        mios.set(d.id, { ...crear(d.tipo), ...enIngles(d), lineas: Array.isArray(d.lineas) && d.lineas.length ? d.lineas : [lineaVacia()] }); n++; } });
       datos.docs = [...mios.values()];
       Object.keys(EMISOR).forEach((k) => { if (v.emisor && v.emisor[k] && (!E()[k] || E()[k] === EMISOR[k])) E()[k] = String(v.emisor[k]); });
-      abrir(doc.tipo); avisar(`Copia abierta: ${n} documentos añadidos o actualizados.`);
-    } catch { avisar('Ese archivo no es una copia de esta herramienta.'); }
+      abrir(doc.tipo); avisar(`Backup opened: ${n} ${n === 1 ? 'document' : 'documents'} added or updated.`);
+    } catch { avisar('This file is not a backup from this tool.'); }
   });
   $('pdf').addEventListener('click', async () => { clearTimeout(reloj); pintar(); await Promise.all([...document.querySelectorAll('.luz')].map((i) => i.decode().catch(() => {}))); print(); });
   $('vista').parentElement.querySelector('.editor').addEventListener('focusin', () => acompanar());
