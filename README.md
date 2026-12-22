@@ -1,28 +1,30 @@
-# Documents · Ivaldi
+# Documentos · Ivaldi
 
-Tool: **https://navarromartin.github.io/documentos-ivaldi/**
+Herramienta: **https://navarromartin.github.io/documentos-ivaldi/**
 
-![Preview of the green invoice and the blank page](marca/vista-previa.png)
+![Vista previa de la factura verde y la hoja blanca](marca/vista-previa.png)
 
-- **Quote and invoice:** in Ivaldi green. Totals are worked out for you, with optional VAT and discount.
-- **Blank page:** a white page with the black logo in the header. Paste your text; if it is long, it continues on another page with the logo.
+- **Presupuesto y factura:** en verde Ivaldi, con cálculo de totales y VAT opcional.
+- **Hoja blanca:** una hoja con el logo negro en el encabezado. Se pega el texto y listo; si es largo, sigue en otra hoja con su logo.
 
-The page preview is always visible while you fill it in, and you download it as a PDF (A4).
+La herramienta está en castellano y las hojas salen en inglés (Quote, Invoice, VAT).
 
-## Downloading the PDF
+La vista previa de la hoja se ve siempre mientras se rellena, y se descarga en PDF (A4).
 
-Press “Download PDF” and choose “Save as PDF”, A4, no margins. If the green background is missing, turn on “Background graphics”.
+## Descargar el PDF
 
-## Where your data is kept
+Pulsa «Descargar PDF» y elige «Guardar como PDF», tamaño A4, sin márgenes. Si el fondo verde no sale, activa «Gráficos de fondo».
 
-Only in the browser you use. Nothing is uploaded to this repository or to any server. “Save backup” downloads a file so you can keep your documents or move them to another computer. **Do not upload that file here:** it contains client data.
+## Dónde se guardan los datos
 
-## Files
+Solo en el navegador de quien lo usa. Nada se sube a este repositorio ni a ningún servidor. «Guardar copia» descarga un archivo para no perderlos o pasarlos a otro ordenador. **No subas ese archivo aquí:** lleva datos de clientes.
 
-- `index.html`, `estilo.css`, `app.js`: the tool.
-- `hoja.css`: design of the A4 pages.
-- `marca/`: logo and background.
-- `plantillas/Ivaldi-blank-page.docx`: the blank page for Word.
-- `fonts/`: Inter (SIL Open Font License).
+## Archivos
 
-After changing a `.css` or `.js` file, raise its `?v=` number in `index.html` so browsers do not keep the old version.
+- `index.html`, `estilo.css`, `app.js`: la herramienta.
+- `hoja.css`: diseño de las hojas A4.
+- `marca/`: logo y fondo.
+- `plantillas/Ivaldi-blank-page.docx`: la hoja blanca para Word.
+- `fonts/`: Inter (licencia SIL Open Font License).
+
+Al cambiar un `.css` o `.js`, sube su número `?v=` en `index.html` para que no se quede la versión antigua en caché.

@@ -4,6 +4,7 @@
   const CLAVE = 'ivaldi-documentos-v1';
   const hoy = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
   const id = () => 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  // El editor va en castellano; lo que sale en la hoja y el PDF, en inglés.
   const TITULO = { presupuesto: 'Quote', factura: 'Invoice', documento: 'Blank page' };
   const EMISOR = { eNombre: 'Rodrigo Fernández', eEmpresa: 'Ivaldi GmbH', eDireccion: '', eTelefono: '', eEmail: '', eWeb: '', eUid: '', eBanco: '', eIban: '' };
   const CAMPOS = ['numero', 'fecha', 'dias', 'moneda', 'asunto', 'referencia', 'cNombre', 'cContacto', 'cUid', 'cDireccion', 'cuerpo', 'iva', 'descuento', 'pago', 'condiciones'];
@@ -43,7 +44,7 @@
   function avisar(t) { $('aviso').textContent = t; $('aviso').hidden = !t; }
   function guardar() {
     try { localStorage.setItem(CLAVE, JSON.stringify(datos)); fallo = false; }
-    catch { if (!fallo) avisar('This browser is not saving your data. Use “Save backup” before you close it.'); fallo = true; }
+    catch { if (!fallo) avisar('Este navegador no deja guardar los datos. Usa «Guardar copia» antes de cerrar.'); fallo = true; }
   }
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -52,6 +53,8 @@
   const cifra = (n, d = 2) => n.toLocaleString('en-CH', { minimumFractionDigits: d, maximumFractionDigits: 2 });
   const din = (n) => `${n < 0 ? '−' : ''}${doc.moneda} ${cifra(Math.abs(n))}`;
   const fecha = (iso, mas = 0) => { if (!iso) return ''; const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + mas); return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); };
+
+  const fechaCorta = (iso) => (iso || '').split('-').reverse().join('/'); // para la lista del editor
 
   function calcular(p) {
     const importes = p.lineas.map((l) => r2(num(l.cantidad) * num(l.precio)));
@@ -198,7 +201,7 @@
   }
 
   // ---------- Editor ----------
-  const nombre = (d) => d.tipo === 'documento' ? `${primeraLinea(d) || 'Empty page'} · ${fecha(d.fecha)}` : `${d.numero} · ${d.cNombre || 'No client'}`;
+  const nombre = (d) => d.tipo === 'documento' ? `${primeraLinea(d) || 'Hoja vacía'} · ${fechaCorta(d.fecha)}` : `${d.numero} · ${d.cNombre || 'Sin cliente'}`;
   function pintarLista() {
     $('lista').innerHTML = delTipo(doc.tipo).slice().sort((a, b) => b.editado - a.editado).map((d) => `<option value="${d.id}">${esc(nombre(d))}</option>`).join('');
     $('lista').value = doc.id;
@@ -227,7 +230,7 @@
     $('conIva').checked = doc.conIva; $('campoIva').hidden = !doc.conIva;
     document.querySelectorAll('[data-tipo]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tipo === doc.tipo));
     document.querySelectorAll('[data-solo]').forEach((x) => { x.hidden = !x.dataset.solo.split(' ').includes(doc.tipo); });
-    $('etiquetaDias').textContent = doc.tipo === 'factura' ? 'Due in (days)' : 'Valid for (days)';
+    $('etiquetaDias').textContent = doc.tipo === 'factura' ? 'Vence (días)' : 'Válido (días)';
     pintarLista(); pintarLineas(); pintar();
   }
   let reloj;
@@ -248,13 +251,13 @@
   $('aFactura').addEventListener('click', () => sumar(copia({ tipo: 'factura', numero: siguiente('factura'), dias: 30, referencia: `Quote ${doc.numero}` })));
   $('borrar').addEventListener('click', (ev) => {
     const b = ev.currentTarget, quien = doc.id;
-    if (b.dataset.seguro !== quien) { b.dataset.seguro = quien; b.textContent = 'Sure? Press again'; setTimeout(() => { b.dataset.seguro = ''; b.textContent = 'Delete'; }, 3000); return; }
-    b.dataset.seguro = ''; b.textContent = 'Delete'; datos.docs = datos.docs.filter((d) => d !== doc); abrir(doc.tipo);
+    if (b.dataset.seguro !== quien) { b.dataset.seguro = quien; b.textContent = '¿Seguro? Pulsa otra vez'; setTimeout(() => { b.dataset.seguro = ''; b.textContent = 'Borrar'; }, 3000); return; }
+    b.dataset.seguro = ''; b.textContent = 'Borrar'; datos.docs = datos.docs.filter((d) => d !== doc); abrir(doc.tipo);
   });
 
   $('exportar').addEventListener('click', () => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 1)], { type: 'application/json' }));
-    a.download = `ivaldi-backup-${hoy()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    a.download = `ivaldi-copia-${hoy()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   });
   $('importar').addEventListener('click', () => $('archivo').click());
   $('archivo').addEventListener('change', async () => {
@@ -267,8 +270,8 @@
         mios.set(d.id, { ...crear(d.tipo), ...enIngles(d), lineas: Array.isArray(d.lineas) && d.lineas.length ? d.lineas : [lineaVacia()] }); n++; } });
       datos.docs = [...mios.values()];
       Object.keys(EMISOR).forEach((k) => { if (v.emisor && v.emisor[k] && (!E()[k] || E()[k] === EMISOR[k])) E()[k] = String(v.emisor[k]); });
-      abrir(doc.tipo); avisar(`Backup opened: ${n} ${n === 1 ? 'document' : 'documents'} added or updated.`);
-    } catch { avisar('This file is not a backup from this tool.'); }
+      abrir(doc.tipo); avisar(`Copia abierta: ${n} ${n === 1 ? 'documento añadido o actualizado' : 'documentos añadidos o actualizados'}.`);
+    } catch { avisar('Ese archivo no es una copia de esta herramienta.'); }
   });
   $('pdf').addEventListener('click', async () => { clearTimeout(reloj); pintar(); await Promise.all([...document.querySelectorAll('.luz')].map((i) => i.decode().catch(() => {}))); print(); });
   $('vista').parentElement.querySelector('.editor').addEventListener('focusin', () => acompanar());
